@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { io, Socket } from "socket.io-client";
 import type { MensajeChatModel, VideoCallInvitation } from "../types/chat";
 
-const API_BASE_URL = "https://expertoya-backend.onrender.com";
+const API_BASE_URL = "https://api.expertoya.com.ar";
 
 interface UseChatSocketParams {
   solicitudId: string;
@@ -570,7 +570,7 @@ export const useChatSocket = ({
 
       try {
         const res = await fetch(
-          `${import.meta.env.VITE_API_URL || "https://expertoya-backend.onrender.com"}/api/chat/${solicitudId}/propuesta/${mensajeId}`,
+          `${import.meta.env.VITE_API_URL || "https://api.expertoya.com.ar"}/api/chat/${solicitudId}/propuesta/${mensajeId}`,
           {
             method: "PUT",
             headers: {

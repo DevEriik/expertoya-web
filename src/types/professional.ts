@@ -4,6 +4,13 @@ export interface Oficio {
   descripcion_oficio?: string;
 }
 
+export interface HorarioAtencion {
+  id?: string;
+  dia_semana: number;
+  hora_inicio: string;
+  hora_fin: string;
+}
+
 export interface Professional {
   id: string;
   estado_validado: boolean;
@@ -16,6 +23,8 @@ export interface Professional {
   longitud: number | null;
   descripcion_perfil: string | null;
   experiencia?: number | null;
+  horarios?: HorarioAtencion[];
+  disponibilidades?: HorarioAtencion[];
   oficios: Oficio[];
   usuario: {
     id: string;

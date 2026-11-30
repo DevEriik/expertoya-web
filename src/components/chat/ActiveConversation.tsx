@@ -176,7 +176,7 @@ export const ActiveConversation: React.FC<Props> = ({
         : motivoBloqueo;
 
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/chat/${chat.id}/bloquear`,
+        `https://api.expertoya.com.ar/api/chat/${chat.id}/bloquear`,
         {
           method: "POST",
           headers: {
@@ -224,7 +224,7 @@ export const ActiveConversation: React.FC<Props> = ({
     setIsDenunciando(true);
     try {
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/reportes/crear`,
+        `https://api.expertoya.com.ar/api/reportes/crear`,
         {
           method: "POST",
           headers: {
@@ -481,7 +481,7 @@ export const ActiveConversation: React.FC<Props> = ({
     let cancel = false;
 
     fetch(
-      `https://expertoya-backend.onrender.com/api/chat/${chat.id}/sugerencias-ia?variacion=${variacion}`,
+      `https://api.expertoya.com.ar/api/chat/${chat.id}/sugerencias-ia?variacion=${variacion}`,
       {
         headers: {
           "Content-Type": "application/json",

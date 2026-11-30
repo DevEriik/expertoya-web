@@ -170,7 +170,7 @@ export const ServiceFormWithAI: React.FC<ServiceFormWithAIProps> = ({
     try {
       const apiUrl =
         (import.meta.env.VITE_API_URL ||
-          "https://expertoya-backend.onrender.com") +
+          "https://api.expertoya.com.ar") +
         "/api/ia/generate-description";
 
       const response = await fetch(apiUrl, {

@@ -34,7 +34,7 @@ export const ForgotPassword = () => {
 
     try {
       const response = await fetch(
-        "https://expertoya-backend.onrender.com/api/auth/forgot-password",
+        "https://api.expertoya.com.ar/api/auth/forgot-password",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
