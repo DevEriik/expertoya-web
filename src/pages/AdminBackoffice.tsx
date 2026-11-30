@@ -346,7 +346,7 @@ export const AdminBackoffice = () => {
       return null;
     if (path.startsWith("http://") || path.startsWith("https://")) return path;
     const clean = path.replace(/\\/g, "/");
-    return `https://expertoya-backend.onrender.com/${clean.startsWith("/") ? clean.slice(1) : clean}`;
+    return `https://api.expertoya.com.ar/${clean.startsWith("/") ? clean.slice(1) : clean}`;
   };
 
   const abrirDocumento = (
@@ -385,7 +385,7 @@ export const AdminBackoffice = () => {
       }
 
       const respuesta = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/professionals?status=${tab}`,
+        `https://api.expertoya.com.ar/api/admin/professionals?status=${tab}`,
         {
           headers: {
             Authorization: "Bearer " + token,
@@ -422,7 +422,7 @@ export const AdminBackoffice = () => {
       const q =
         filtroEstadoReporte !== "TODOS" ? `?estado=${filtroEstadoReporte}` : "";
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/reportes${q}`,
+        `https://api.expertoya.com.ar/api/admin/reportes${q}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -451,7 +451,7 @@ export const AdminBackoffice = () => {
       if (!token) return;
 
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/bloqueos`,
+        `https://api.expertoya.com.ar/api/admin/bloqueos`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -479,7 +479,7 @@ export const AdminBackoffice = () => {
       const q =
         filtroEstadoDisputa !== "TODOS" ? `?estado=${filtroEstadoDisputa}` : "";
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/disputas/admin/todas${q}`,
+        `https://api.expertoya.com.ar/api/disputas/admin/todas${q}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -506,7 +506,7 @@ export const AdminBackoffice = () => {
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    const socket: Socket = io("https://expertoya-backend.onrender.com", {
+    const socket: Socket = io("https://api.expertoya.com.ar", {
       auth: { token },
       transports: ["websocket", "polling"],
     });
@@ -575,7 +575,7 @@ export const AdminBackoffice = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/reportes/${rep.id}`,
+        `https://api.expertoya.com.ar/api/admin/reportes/${rep.id}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -631,7 +631,7 @@ export const AdminBackoffice = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/reportes/${modalResolver.id}/resolver`,
+        `https://api.expertoya.com.ar/api/admin/reportes/${modalResolver.id}/resolver`,
         {
           method: "PATCH",
           headers: {
@@ -692,7 +692,7 @@ export const AdminBackoffice = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/professionals/${approveModal.id}/approve`,
+        `https://api.expertoya.com.ar/api/admin/professionals/${approveModal.id}/approve`,
         {
           method: "PATCH",
           headers: { Authorization: `Bearer ${token}` },
@@ -763,7 +763,7 @@ export const AdminBackoffice = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/admin/professionals/${rejectModal.id}/reject`,
+        `https://api.expertoya.com.ar/api/admin/professionals/${rejectModal.id}/reject`,
         {
           method: "PATCH",
           headers: {

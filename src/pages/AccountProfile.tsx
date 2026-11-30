@@ -56,6 +56,7 @@ export const AccountProfile: React.FC<AccountProfileProps> = ({
     motivo_rechazo: null as string | null,
     tiene_solicitud: false,
     descripcion_perfil: "",
+    experiencia: null as number | null,
     disponible: true,
     rol: user?.rol || "CLIENTE",
     oficios: [] as Array<{
@@ -100,7 +101,7 @@ export const AccountProfile: React.FC<AccountProfileProps> = ({
       const token = localStorage.getItem("token");
       const apiBase =
         import.meta.env.VITE_API_URL ||
-        "https://expertoya-backend.onrender.com";
+        "https://api.expertoya.com.ar";
 
       // Si el usuario autenticado es CLIENTE, consultamos sus datos personales
       if (user?.rol === "CLIENTE") {
@@ -170,6 +171,7 @@ export const AccountProfile: React.FC<AccountProfileProps> = ({
           foto_perfil: data.foto_perfil || prev.foto_perfil,
           zonas: data.ubicacion_geografica || "",
           descripcion_perfil: data.descripcion_perfil || "",
+          experiencia: data.experiencia ?? data.anios_experiencia ?? null,
           disponible: data.disponible ?? true,
           trade:
             data.rol === "PROFESIONAL" &&
@@ -737,6 +739,7 @@ export const AccountProfile: React.FC<AccountProfileProps> = ({
           telefono: profile.telefono,
           ubicacion_geografica: profile.zonas,
           descripcion_perfil: profile.descripcion_perfil,
+          experiencia: profile.experiencia,
           disponible: profile.disponible,
           oficios: profile.oficios,
           oficios_pendientes_ids: profile.oficios_pendientes_ids,

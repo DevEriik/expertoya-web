@@ -22,6 +22,7 @@ import {
   ToggleRight,
   Loader2,
   ShieldAlert,
+  Sparkles,
 } from "lucide-react";
 import type { OficioItem, DiaSemanaItem } from "../utils/profileConstants";
 import {
@@ -43,6 +44,7 @@ interface EditProfileModalProps {
     telefono: string;
     ubicacion_geografica: string;
     descripcion_perfil: string;
+    experiencia?: number | string | null;
     disponible: boolean;
     oficios?: Array<{ id: number; nombre_oficio?: string; nombre?: string }>;
     oficios_pendientes_ids?: number[];
@@ -69,6 +71,12 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
   const [telefono, setTelefono] = useState(initialData.telefono || "");
   const [zonas, setZonas] = useState(initialData.ubicacion_geografica || "");
   const [bio, setBio] = useState(initialData.descripcion_perfil || "");
+  const [aniosExperiencia, setAniosExperiencia] = useState(
+    initialData.experiencia !== undefined && initialData.experiencia !== null
+      ? String(initialData.experiencia)
+      : "",
+  );
+  const [isGeneratingBio, setIsGeneratingBio] = useState(false);
 
   // Estado de pausa del perfil (si pausado: disponible = false)
   const [isPaused, setIsPaused] = useState(initialData.disponible === false);
@@ -106,7 +114,7 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
       const token = localStorage.getItem("token");
       const apiBase =
         import.meta.env.VITE_API_URL ||
-        "https://expertoya-backend.onrender.com";
+        "https://api.expertoya.com.ar";
 
       const res = await fetch(`${apiBase}/api/professionals/availability`, {
         headers: {
@@ -156,7 +164,7 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
       const token = localStorage.getItem("token");
       const apiBase =
         import.meta.env.VITE_API_URL ||
-        "https://expertoya-backend.onrender.com";
+        "https://api.expertoya.com.ar";
       try {
         const resOficios = await fetch(`${apiBase}/api/professionals/oficios`, {
           headers: {
@@ -337,7 +345,7 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
         const token = localStorage.getItem("token");
         const apiBase =
           import.meta.env.VITE_API_URL ||
-          "https://expertoya-backend.onrender.com";
+          "https://api.expertoya.com.ar";
         const resProfile = await fetch(`${apiBase}/api/auth/profile`, {
           method: "PUT",
           headers: {
@@ -405,7 +413,7 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
       const token = localStorage.getItem("token");
       const apiBase =
         import.meta.env.VITE_API_URL ||
-        "https://expertoya-backend.onrender.com";
+        "https://api.expertoya.com.ar";
       const disponible = !isPaused;
 
       let resProfile: Response;
@@ -418,6 +426,10 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
         formData.append("telefono", telefono.trim());
         formData.append("descripcion_perfil", bio.trim());
         formData.append("ubicacion_geografica", zonas.trim());
+        if (aniosExperiencia.trim() !== "") {
+          formData.append("experiencia", aniosExperiencia.trim());
+          formData.append("anios_experiencia", aniosExperiencia.trim());
+        }
         formData.append("disponible", String(disponible));
         formData.append("oficios_ids", JSON.stringify(selectedOficios));
         formData.append("matricula_documento", attachedDoc);
@@ -443,6 +455,12 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
             telefono: telefono.trim(),
             ubicacion_geografica: zonas.trim(),
             descripcion_perfil: bio.trim(),
+            ...(aniosExperiencia.trim() !== ""
+              ? {
+                  experiencia: parseInt(aniosExperiencia.trim(), 10),
+                  anios_experiencia: parseInt(aniosExperiencia.trim(), 10),
+                }
+              : {}),
             disponible,
             oficios_ids: selectedOficios,
           }),
@@ -638,32 +656,140 @@ const EditProfileFormContent: React.FC<EditProfileFormContentProps> = ({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-gray-300">
-              Teléfono de Contacto
-            </label>
-            <input
-              type="tel"
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-              placeholder="Ej: +54 9 299 123-4567"
-              className="w-full px-4 py-2.5 rounded-xl border text-sm font-medium transition-all outline-none
-                bg-slate-50 dark:bg-dark-bg
-                text-slate-900 dark:text-white
-                border-slate-300 dark:border-gray-700
-                focus:ring-2 focus:ring-primary focus:border-transparent"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className={isCliente ? "sm:col-span-3" : "sm:col-span-2"}>
+              <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-gray-300">
+                Teléfono de Contacto
+              </label>
+              <input
+                type="tel"
+                value={telefono}
+                onChange={(e) => setTelefono(e.target.value)}
+                placeholder="Ej: +54 9 299 123-4567"
+                className="w-full px-4 py-2.5 rounded-xl border text-sm font-medium transition-all outline-none
+                  bg-slate-50 dark:bg-dark-bg
+                  text-slate-900 dark:text-white
+                  border-slate-300 dark:border-gray-700
+                  focus:ring-2 focus:ring-primary focus:border-transparent"
+              />
+            </div>
+
+            {!isCliente && (
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-700 dark:text-gray-300">
+                  Años de Experiencia
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={80}
+                  value={aniosExperiencia}
+                  onChange={(e) => setAniosExperiencia(e.target.value)}
+                  placeholder="Ej: 8"
+                  className="w-full px-4 py-2.5 rounded-xl border text-sm font-medium transition-all outline-none
+                    bg-slate-50 dark:bg-dark-bg
+                    text-slate-900 dark:text-white
+                    border-slate-300 dark:border-gray-700
+                    focus:ring-2 focus:ring-primary focus:border-transparent"
+                />
+              </div>
+            )}
           </div>
 
           {!isCliente && (
             <div>
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-gray-300">
-                  Biografía Profesional
+                  Sobre mí (Biografía Profesional)
                 </label>
-                <span className="text-xs text-slate-400 dark:text-gray-500 font-medium">
-                  {bio.length}/300
-                </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={isGeneratingBio}
+                    onClick={async () => {
+                      const selectedNames = selectedOficios
+                        .map((id) => oficiosList.find((o) => o.id === id)?.nombre)
+                        .filter((n): n is string => Boolean(n));
+
+                      if (selectedNames.length === 0) {
+                        setError("Seleccioná al menos un oficio para generar tu biografía con IA.");
+                        return;
+                      }
+
+                      setError(null);
+                      setIsGeneratingBio(true);
+                      try {
+                        const apiBase =
+                          import.meta.env.VITE_API_URL ||
+                          "https://api.expertoya.com.ar";
+                        let res = await fetch(`${apiBase}/api/ia/generate-bio`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            oficios: selectedNames,
+                            experiencia: aniosExperiencia.trim(),
+                            bio_actual: bio.trim(),
+                            nombre: nombre.trim(),
+                          }),
+                        });
+                        if (res.status === 404) {
+                          const expLabel = aniosExperiencia.trim()
+                            ? `${aniosExperiencia.trim()} años de experiencia`
+                            : "trayectoria profesional";
+                          res = await fetch(`${apiBase}/api/ia/generate-description`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              titulo: `Biografía profesional (${expLabel})`,
+                              categoria: selectedNames.join(", "),
+                              descripcion_actual: bio.trim(),
+                            }),
+                          });
+                        }
+                        if (!res.ok) {
+                          const errJson = await res.json().catch(() => ({}));
+                          throw new Error(
+                            (errJson as { error?: string }).error ||
+                              "No se pudo generar la biografía con IA.",
+                          );
+                        }
+                        const data = (await res.json()) as {
+                          biografia?: string;
+                          descripcion?: string;
+                        };
+                        const generated = (
+                          data.biografia ||
+                          data.descripcion ||
+                          ""
+                        ).trim();
+                        if (generated) {
+                          setBio(generated.slice(0, 300));
+                        }
+                      } catch (err: unknown) {
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : "Error al generar biografía con IA.",
+                        );
+                      } finally {
+                        setIsGeneratingBio(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    {isGeneratingBio ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {isGeneratingBio ? "Redactando..." : "Generar biografía con IA"}
+                    </span>
+                  </button>
+                  <span className="text-xs text-slate-400 dark:text-gray-500 font-medium">
+                    {bio.length}/300
+                  </span>
+                </div>
               </div>
               <textarea
                 rows={3}

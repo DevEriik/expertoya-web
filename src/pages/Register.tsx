@@ -27,7 +27,7 @@ export const Register = () => {
 
     try {
       const response = await fetch(
-        "https://expertoya-backend.onrender.com/api/auth/register",
+        "https://api.expertoya.com.ar/api/auth/register",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

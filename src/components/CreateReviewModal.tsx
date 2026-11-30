@@ -90,7 +90,7 @@ export const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
       });
 
       const res = await fetch(
-        "https://expertoya-backend.onrender.com/api/reviews",
+        "https://api.expertoya.com.ar/api/reviews",
         {
           method: "POST",
           headers: {

@@ -49,7 +49,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const currentToken = localStorage.getItem("token");
     if (currentToken) {
       try {
-        await fetch("https://expertoya-backend.onrender.com/api/auth/logout", {
+        await fetch("https://api.expertoya.com.ar/api/auth/logout", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

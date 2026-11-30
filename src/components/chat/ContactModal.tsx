@@ -51,7 +51,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     try {
       setLoading(true);
       const res = await fetch(
-        "https://expertoya-backend.onrender.com/api/chat/iniciar",
+        "https://api.expertoya.com.ar/api/chat/iniciar",
         {
           method: "POST",
           headers: {

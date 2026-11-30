@@ -47,7 +47,7 @@ export const ProfessionalsNearYou = () => {
       setError(null);
       try {
         const respuesta = await fetch(
-          "https://expertoya-backend.onrender.com/api/profesionales/public",
+          "https://api.expertoya.com.ar/api/profesionales/public",
           { signal: controller.signal },
         );
         if (!respuesta.ok) {
