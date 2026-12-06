@@ -283,6 +283,7 @@ export const ProfessionalProfile = () => {
   const nombre = `${profesional.usuario.nombre} ${profesional.usuario.apellido}`;
   const isCurrentPro = Boolean(
     user?.id &&
+    user?.rol === "PROFESIONAL" &&
     (user.id === profesional.id || user.id === profesional.usuario.id),
   );
 
