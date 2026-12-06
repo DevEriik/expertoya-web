@@ -1,5 +1,5 @@
 export const API_URL = (
-  import.meta.env.VITE_API_URL || "https://expertoya-backend.onrender.com"
+  import.meta.env.VITE_API_URL || "https://api.expertoya.com.ar"
 )
   .trim()
   .replace(/\/+$/, "");

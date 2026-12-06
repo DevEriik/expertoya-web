@@ -36,7 +36,7 @@ export const ChatsPage = () => {
   const fetchConversaciones = useCallback(() => {
     if (!token) return;
 
-    fetch("https://expertoya-backend.onrender.com/api/chat/conversaciones", {
+    fetch("https://api.expertoya.com.ar/api/chat/conversaciones", {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

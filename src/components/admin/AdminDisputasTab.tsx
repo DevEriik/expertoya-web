@@ -164,7 +164,7 @@ export const AdminDisputasTab = ({
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/disputas/admin/${disputa.id}/chat`,
+        `https://api.expertoya.com.ar/api/disputas/admin/${disputa.id}/chat`,
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -233,7 +233,7 @@ export const AdminDisputasTab = ({
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/disputas/admin/${modalResolver.id}/resolver`,
+        `https://api.expertoya.com.ar/api/disputas/admin/${modalResolver.id}/resolver`,
         {
           method: "POST",
           headers: {

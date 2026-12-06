@@ -37,7 +37,7 @@ export const DEFAULT_SERVICES: ProfessionalService[] = [
 let inMemoryServices: ProfessionalService[] | null = null;
 
 const API_BASE =
-  import.meta.env.VITE_API_URL || "https://expertoya-backend.onrender.com";
+  import.meta.env.VITE_API_URL || "https://api.expertoya.com.ar";
 
 const getAuthHeaders = (): HeadersInit => {
   const token =

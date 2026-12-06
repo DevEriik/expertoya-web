@@ -40,6 +40,17 @@ interface ReviewItem {
   };
 }
 
+const DIAS_NOMBRES: Record<number, string> = {
+  0: "Domingo",
+  1: "Lunes",
+  2: "Martes",
+  3: "Miércoles",
+  4: "Jueves",
+  5: "Viernes",
+  6: "Sábado",
+  7: "Domingo",
+};
+
 export const ProfessionalProfile = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -74,25 +85,32 @@ export const ProfessionalProfile = () => {
       setCargando(true);
       setError(null);
       try {
-        const [resProfesionales, resServicios] = await Promise.all([
-          fetch(
-            "https://expertoya-backend.onrender.com/api/profesionales/public",
-            {
-              signal: controller.signal,
-            },
-          ),
-          fetch(
-            `https://expertoya-backend.onrender.com/api/profesionales/public/${id}/services`,
-            { signal: controller.signal },
-          ),
+        const apiBase =
+          import.meta.env.VITE_API_URL ||
+          "https://api.expertoya.com.ar";
+        const [resProDetalle, resServicios] = await Promise.all([
+          fetch(`${apiBase}/api/profesionales/public/${id}`, {
+            signal: controller.signal,
+          }),
+          fetch(`${apiBase}/api/profesionales/public/${id}/services`, {
+            signal: controller.signal,
+          }),
         ]);
 
-        if (!resProfesionales.ok) {
-          throw new Error("No se pudo cargar el perfil del profesional");
+        if (resProDetalle.ok) {
+          const proData: Professional = await resProDetalle.json();
+          setProfesional(proData);
+        } else {
+          const resProfesionales = await fetch(
+            `${apiBase}/api/profesionales/public`,
+            { signal: controller.signal },
+          );
+          if (!resProfesionales.ok) {
+            throw new Error("No se pudo cargar el perfil del profesional");
+          }
+          const lista: Professional[] = await resProfesionales.json();
+          setProfesional(lista.find((p) => p.id === id) ?? null);
         }
-
-        const lista: Professional[] = await resProfesionales.json();
-        setProfesional(lista.find((p) => p.id === id) ?? null);
 
         if (resServicios.ok) {
           const datos = await resServicios.json();
@@ -125,7 +143,7 @@ export const ProfessionalProfile = () => {
       setCargandoReviews(true);
       try {
         const res = await fetch(
-          `https://expertoya-backend.onrender.com/api/professionals/${id}/reviews?page=${reviewsPage}&limit=5`,
+          `https://api.expertoya.com.ar/api/professionals/${id}/reviews?page=${reviewsPage}&limit=5`,
         );
         if (res.ok && !ignore) {
           const json = await res.json();
@@ -163,7 +181,7 @@ export const ProfessionalProfile = () => {
     setEnviandoRespuesta(true);
     try {
       const res = await fetch(
-        `https://expertoya-backend.onrender.com/api/reviews/${reviewId}/reply`,
+        `https://api.expertoya.com.ar/api/reviews/${reviewId}/reply`,
         {
           method: "POST",
           headers: {
@@ -265,6 +283,7 @@ export const ProfessionalProfile = () => {
   const nombre = `${profesional.usuario.nombre} ${profesional.usuario.apellido}`;
   const isCurrentPro = Boolean(
     user?.id &&
+    user?.rol === "PROFESIONAL" &&
     (user.id === profesional.id || user.id === profesional.usuario.id),
   );
 
@@ -354,11 +373,45 @@ export const ProfessionalProfile = () => {
             </div>
           </div>
 
-          {profesional.descripcion_perfil && (
+          {profesional.descripcion_perfil?.trim() ? (
             <p className="mt-6 text-dark/70 dark:text-gray-300 leading-relaxed text-sm">
               {profesional.descripcion_perfil}
             </p>
+          ) : (
+            <p className="mt-6 text-slate-400 dark:text-gray-500 italic text-sm">
+              Este profesional aún no cargó su biografía.
+            </p>
           )}
+
+          {(() => {
+            const horarios = profesional.horarios || profesional.disponibilidades || [];
+            if (horarios.length === 0) return null;
+            return (
+              <div className="mt-6 pt-5 border-t border-gray-100 dark:border-gray-800">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-3 flex items-center gap-1.5">
+                  <Clock size={14} className="text-[#00BFA5]" />
+                  Horarios de Atención
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {[...horarios]
+                    .sort((a, b) => a.dia_semana - b.dia_semana)
+                    .map((h, idx) => (
+                      <div
+                        key={`${h.dia_semana}-${idx}`}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-dark-bg border border-slate-200/70 dark:border-gray-700 text-xs"
+                      >
+                        <span className="font-bold text-dark dark:text-white">
+                          {DIAS_NOMBRES[h.dia_semana] || `Día ${h.dia_semana}`}
+                        </span>
+                        <span className="font-bold text-[#00BFA5]">
+                          {h.hora_inicio} - {h.hora_fin}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {isCurrentPro ? (
             <div className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 font-bold rounded-xl border border-gray-200 dark:border-gray-700 text-sm">
